@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Md Aftab Alam — Data Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a0f;
+    --bg2: #090f16;
+    --grid: rgba(0,200,150,0.04);
+    --accent: #00e5a0;
+    --accent2: #00b8ff;
+    --accent3: #ff6b35;
+    --text: #c8d8e8;
+    --muted: #4a6080;
+    --panel: rgba(255,255,255,0.03);
+    --border: rgba(0,229,160,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* === CANVAS BACKGROUND === */
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* === GRID OVERLAY === */
+  .grid-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* === SCANLINE === */
+  .scanline {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+    z-index: 10;
+    animation: scan 4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes scan {
+    0% { top: -2px; }
+    100% { top: 100vh; }
+  }
+
+  /* === LAYOUT === */
+  .wrapper {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* === HEADER === */
+  header {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .header-left .sys-label {
+    font-size: 0.78rem;
+    color: var(--accent);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    opacity: 0.7;
+  }
+
+  .name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .name span {
+    color: var(--accent);
+  }
+
+  .title-tag {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--accent2);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(0,184,255,0.3);
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    background: rgba(0,184,255,0.05);
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    align-items: flex-end;
+    font-size: 0.85rem;
+  }
+
+  .header-right a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .header-right a:hover { color: var(--accent); }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .contact-row::before {
+    content: '//';
+    color: var(--accent);
+    opacity: 0.5;
+    font-size: 0.65rem;
+  }
+
+  /* === SECTION COMMON === */
+  section {
+    padding: 3rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    animation: fadeUp 0.8s ease both;
+  }
+
+  section:nth-child(1) { animation-delay: 0.1s; }
+  section:nth-child(2) { animation-delay: 0.2s; }
+  section:nth-child(3) { animation-delay: 0.3s; }
+  section:nth-child(4) { animation-delay: 0.4s; }
+  section:nth-child(5) { animation-delay: 0.5s; }
+  section:nth-child(6) { animation-delay: 0.6s; }
+
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .sec-num {
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+  }
+
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* === SUMMARY === */
+  .summary-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 1.5rem 2rem;
+    font-size: 0.95rem;
+    color: var(--text);
+    position: relative;
+    border-radius: 0 4px 4px 0;
+  }
+  .summary-box::before {
+    content: '> init_profile.load()';
+    position: absolute;
+    top: -0.7rem;
+    left: 1rem;
+    font-size: 0.72rem;
+    padding: 0 0.5rem;
+    opacity: 0.8;
+  }
+
+  /* === SKILLS === */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .skill-card {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 1.2rem 1.5rem;
+    border-radius: 4px;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s ease;
+  }
+
+  .skill-card:hover { border-color: var(--border); background: rgba(0,229,160,0.04); }
+  .skill-card:hover::before { transform: scaleY(1); }
+
+  .skill-label {
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag {
+    font-size: 0.78rem;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 2px;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .tag:hover {
+    background: rgba(0,229,160,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* === PROJECTS === */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle at top right, rgba(0,229,160,0.06), transparent 70%);
+    pointer-events: none;
+  }
+
+  .project-card:hover { border-color: rgba(0,229,160,0.3); }
+
+  .project-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.8rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .project-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .project-year {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .stack-tag {
+    font-size: 0.73rem;
+    border: 1px solid rgba(0,184,255,0.2);
+    border-radius: 2px;
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+  }
+
+  .project-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .project-bullets li {
+    font-size: 0.85rem;
+    padding-left: 1.2rem;
+    position: relative;
+  }
+
+  .project-bullets li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.6rem;
+    top: 0.05rem;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .project-link:hover { opacity: 1; }
+  .project-link::after { content: '→'; }
+
+  /* === DATA VIZ DECORATION === */
+  .bar-chart-deco {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 40px;
+    margin-bottom: 1.5rem;
+    opacity: 0.25;
+  }
+  .bar {
+    width: 8px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    animation: barGrow 1.5s ease both;
+  }
+  @keyframes barGrow {
+    from { height: 0 !important; }
+  }
+
+  /* === EDUCATION === */
+  .edu-card {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 1.5rem 2rem;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+  }
+
+  .edu-card::before {
+    content: 'B.Tech';
+    position: absolute;
+    right: 2rem; top: 1.5rem;
+    font-size: 3rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: rgba(255,255,255,0.02);
+    pointer-events: none;
+  }
+
+  .edu-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+
+  .edu-degree {
+    font-size: 0.85rem;
+  }
+
+  .edu-school {
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .edu-meta {
+    text-align: right;
+  }
+
+  .edu-period {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+  }
+
+  .cgpa-badge {
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--accent);
+  }
+
+  /* === CERTIFICATIONS === */
+  .certs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .cert-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
+
+  .cert-item:hover { border-color: var(--border); }
+
+  .cert-icon {
+    font-size: 1rem;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* === FOOTER === */
+  footer {
+    padding: 2.5rem 0;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  footer span { color: var(--accent); }
+
+  /* === TERMINAL CURSOR === */
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--accent);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === STATUS BAR === */
+  .status-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,229,160,0.08);
+    border-top: 1px solid var(--border);
+    padding: 0.4rem 2rem;
+    font-size: 0.72rem;
+    justify-content: space-between;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    letter-spacing: 0.1em;
+  }
+
+  .status-dots {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.3s; background: var(--accent2); }
+  .dot:nth-child(3) { animation-delay: 0.6s; background: var(--accent3); }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .header-right { align-items: flex-start; }
+    .edu-meta { text-align: left; }
+    .edu-card::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="sys-label">// portfolio.init — analyst_mode: ON</div>
+      <div class="name">MD AFTAB<br><span>ALAM</span></div>
+      <div class="title-tag">Data Analyst &nbsp;|&nbsp; Business Analyst</div>
+    </div>
+    <div class="header-right">
+      <div class="contact-row"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="98f9feecf9faafa0edd8fff5f9f1f4b6fbf7f5">[email&#160;protected]</a></div>
+      <div class="contact-row">+91 73195 86123</div>
+      <div class="contact-row">Asansol, West Bengal</div>
+      <div class="contact-row"><a href="#">LinkedIn ↗</a></div>
+      <div class="contact-row"><a href="#">GitHub ↗</a></div>
+      <div class="contact-row"><a href="#">HackerRank ↗</a></div>
+    </div>
+  </header>
+
+  <!-- SUMMARY -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">01</span>
+      <span class="sec-title">Profile</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="summary-box">
+      Motivated and detail-oriented Data &amp; Business Analyst fresher with hands-on experience in SQL, Python, and Power BI. Skilled in designing relational databases, writing optimized queries, and building interactive dashboards that transform raw data into actionable business insights. Seeking an entry-level role to leverage analytical and problem-solving skills in a data-driven organization.<span class="cursor"></span>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">02</span>
+      <span class="sec-title">Technical Stack</span>
+      <div class="sec-line"></div>
+    </div>
+
+    <div class="bar-chart-deco" id="barDeco"></div>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-label">Languages</div>
+        <div class="skill-tags">
+          <span class="tag">Python</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">SAS</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-label">Databases</div>
+        <div class="skill-tags">
+          <span class="tag">PostgreSQL</span>
+          <span class="tag">SQL Server</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-label">Visualization</div>
+        <div class="skill-tags">
+          <span class="tag">Power BI</span>
+          <span class="tag">Tableau</span>
+          <span class="tag">Matplotlib</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-label">Analytics</div>
+        <div class="skill-tags">
+          <span class="tag">Big Data Analytics</span>
+          <span class="tag">Cloud Analytics</span>
+          <span class="tag">Microsoft Azure</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-label">Libraries</div>
+        <div class="skill-tags">
+          <span class="tag">NumPy</span>
+          <span class="tag">Pandas</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-label">Core Skills</div>
+        <div class="skill-tags">
+          <span class="tag">Data Cleaning</span>
+          <span class="tag">BI</span>
+          <span class="tag">Dashboard Design</span>
+          <span class="tag">DAX</span>
+          <span class="tag">Power Query</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">03</span>
+      <span class="sec-title">Projects</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-top">
+          <div class="project-name">Air Quality Data Analysis</div>
+          <span class="project-year">2025</span>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag">PostgreSQL</span>
+          <span class="stack-tag">SQL</span>
+          <span class="stack-tag">Data Analytics</span>
+        </div>
+        <ul class="project-bullets">
+          <li>Designed and implemented a SQL database to store and analyse 1,400+ daily air quality records including PM2.5, PM10, NO2, SO2, CO, Ozone, and AQI metrics.</li>
+          <li>Wrote optimized SQL queries to study yearly/monthly AQI trends, holiday effects on air quality, and pollutant correlations.</li>
+          <li>Identified worst pollution days (AQI &gt; 400) and generated insights on fuel-related pollutants influencing air quality index.</li>
+          <li>Delivered actionable insights supporting environmental monitoring and data-driven policy decisions.</li>
+        </ul>
+        <a href="#" class="project-link">View on GitHub</a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-top">
+          <div class="project-name">Zomato Business Intelligence Analysis</div>
+          <span class="project-year">2025</span>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag">PostgreSQL</span>
+          <span class="stack-tag">SQL</span>
+          <span class="stack-tag">Business Analytics</span>
+        </div>
+        <ul class="project-bullets">
+          <li>Built and optimized a relational PostgreSQL database to store and query ~9,500 restaurant records.</li>
+          <li>Wrote advanced SQL queries using joins, aggregations, and window functions to extract insights on sales, ratings, costs, and delivery trends.</li>
+          <li>Derived key business insights including top-rated cuisines, high-revenue cities, and customer preference patterns.</li>
+          <li>Demonstrated real-world application of data analytics and business intelligence on a commercial dataset.</li>
+        </ul>
+        <a href="#" class="project-link">View on GitHub</a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-top">
+          <div class="project-name">Binklit Sales Dashboard — Power BI</div>
+          <span class="project-year">2024</span>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag">Power BI</span>
+          <span class="stack-tag">DAX</span>
+          <span class="stack-tag">Power Query</span>
+        </div>
+        <ul class="project-bullets">
+          <li>Created interactive Power BI dashboards visualizing key business metrics including sales, revenue, and customer trends.</li>
+          <li>Transformed raw datasets into clean data models using Power Query; built DAX measures for dynamic KPI reporting.</li>
+          <li>Improved reporting efficiency and decision-making visibility for business stakeholders.</li>
+        </ul>
+        <a href="#" class="project-link">View on GitHub</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">04</span>
+      <span class="sec-title">Education</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-info">
+        <div class="edu-name">Ramkrishna Mahato Government Engineering College</div>
+        <div class="edu-degree">B.Tech — Electronics &amp; Communication Engineering</div>
+        <div class="edu-school">West Bengal, India</div>
+      </div>
+      <div class="edu-meta">
+        <div class="edu-period">Nov 2022 — Jun 2026</div>
+        <div class="cgpa-badge">CGPA: 6.9</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">05</span>
+      <span class="sec-title">Certifications & Achievements</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="certs-list">
+      <div class="cert-item">
+        <span class="cert-icon">◈</span>
+        <span>SQL (Advanced) — HackerRank Certification</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-icon">◈</span>
+        <span>Flipkart Grid 6.0 — Unstop &nbsp;<span style="color:var(--muted);">(National-level competition participant)</span></span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>MD AFTAB ALAM</span> — Data Analyst Portfolio &nbsp;·&nbsp; Built with precision &nbsp;·&nbsp; 2025
+  </footer>
+</div>
+
+<div class="status-bar">
+  <div class="status-dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <span>SYSTEM ONLINE</span>
+  </div>
+  <span>analyst_portfolio.html &nbsp;·&nbsp; West Bengal, IN</span>
+  <span id="live-time"></span>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Live time
+function updateTime() {
+  document.getElementById('live-time').textContent = new Date().toLocaleTimeString('en-IN', { hour12: false });
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+// Bar chart decoration
+const deco = document.getElementById('barDeco');
+const heights = [12, 20, 35, 28, 40, 18, 30, 25, 38, 22, 15, 32, 40, 26, 18, 36, 28, 14, 40, 22, 30, 38, 20, 16, 34, 28, 40, 24];
+heights.forEach((h, i) => {
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.style.height = h + 'px';
+  bar.style.animationDelay = (i * 0.04) + 's';
+  bar.style.opacity = 0.4 + (h / 40) * 0.6;
+  deco.appendChild(bar);
+});
+
+// Animated canvas background — scrolling data points / graph lines
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const nodes = [];
+for (let i = 0; i < 60; i++) {
+  nodes.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 1.5 + 0.5
+  });
+}
+
+// Floating numbers
+const floatNums = [];
+for (let i = 0; i < 25; i++) {
+  floatNums.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    val: (Math.random() * 999).toFixed(1),
+    vy: -0.3 - Math.random() * 0.2,
+    alpha: Math.random() * 0.3 + 0.05
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Radial glow center-right
+  const grad = ctx.createRadialGradient(W * 0.75, H * 0.3, 0, W * 0.75, H * 0.3, 400);
+  grad.addColorStop(0, 'rgba(0,229,160,0.04)');
+  grad.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  const grad2 = ctx.createRadialGradient(W * 0.2, H * 0.7, 0, W * 0.2, H * 0.7, 350);
+  grad2.addColorStop(0, 'rgba(0,184,255,0.03)');
+  grad2.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Nodes
+  nodes.forEach(n => {
+    n.x += n.vx; n.y += n.vy;
+    if (n.x < 0) n.x = W;
+    if (n.x > W) n.x = 0;
+    if (n.y < 0) n.y = H;
+    if (n.y > H) n.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,229,160,0.35)';
+    ctx.fill();
+  });
+
+  // Connections
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 130) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(0,229,160,${0.08 * (1 - dist / 130)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Floating numbers
+  ctx.font = '11px JetBrains Mono, monospace';
+  floatNums.forEach(f => {
+    f.y +
